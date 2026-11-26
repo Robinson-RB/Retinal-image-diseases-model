@@ -1,0 +1,11 @@
+class,true_negative,false_positive,false_negative,true_positive,support
+Central Serous Chorioretinopathy [Color Fundus],757,29,9,6,15
+Diabetic Retinopathy,548,26,44,183,227
+Disc Edema,779,3,9,10,19
+Glaucoma,464,135,53,149,202
+Healthy,610,37,79,75,154
+Macular Scar,730,4,63,4,67
+Myopia,692,34,29,46,75
+Pterygium,799,0,0,2,2
+Retinal Detachment,772,10,7,12,19
+Retinitis Pigmentosa,760,20,5,16,21

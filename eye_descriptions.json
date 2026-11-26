@@ -1,0 +1,52 @@
+{
+  "Central Serous Chorioretinopathy [Color Fundus]": {
+    "overview": "Central serous chorioretinopathy (CSCR) involves fluid collecting beneath the retina, often affecting the central area used for detailed vision.",
+    "common_signs": "People may notice blurred or distorted central vision, a central dim spot, or objects appearing smaller. Some people have few noticeable symptoms.",
+    "educational_note": "A fundus photograph and this model cannot confirm CSCR. An eye-care professional can interpret appropriate examinations and tests."
+  },
+  "Diabetic Retinopathy": {
+    "overview": "Diabetic retinopathy is damage to retinal blood vessels associated with diabetes. It can progress without obvious early symptoms.",
+    "common_signs": "Possible changes include blurred vision, floaters, dark areas, or difficulty seeing clearly; symptoms vary and may be absent early on.",
+    "educational_note": "This image classifier cannot diagnose or grade diabetic retinopathy. People with diabetes should follow their clinician's advice about regular retinal eye examinations."
+  },
+  "Disc Edema": {
+    "overview": "Disc edema describes swelling at the optic disc, where the optic nerve enters the back of the eye. It can have different underlying causes.",
+    "common_signs": "Vision changes vary by cause and may include blurred vision or brief visual disturbances; some people initially notice no symptoms.",
+    "educational_note": "A model prediction cannot determine the cause of optic-disc swelling. A suspected finding should be assessed by a qualified eye-care professional."
+  },
+  "Glaucoma": {
+    "overview": "Glaucoma is a group of conditions that damage the optic nerve. It is often associated with elevated eye pressure, but pressure alone does not determine whether someone has glaucoma.",
+    "common_signs": "Many forms have no noticeable early symptoms. Peripheral vision can be affected over time; sudden eye pain or sudden vision changes require urgent assessment.",
+    "educational_note": "Glaucoma assessment requires a clinical eye examination and other tests. This prediction is not a diagnosis."
+  },
+  "Healthy": {
+    "overview": "The image was assigned to the dataset's 'Healthy' class by this model.",
+    "common_signs": "A single photograph may not show every eye condition, and some conditions have no early symptoms.",
+    "educational_note": "This result does not establish that an eye is healthy or replace routine eye examinations or professional advice."
+  },
+  "Macular Scar": {
+    "overview": "A macular scar is an area of scar tissue involving the macula, the central part of the retina used for detailed vision.",
+    "common_signs": "Depending on its location and size, it may be associated with blurred or distorted central vision or a central blind spot.",
+    "educational_note": "Only a clinician can assess the image in context and determine the significance or cause of a suspected scar."
+  },
+  "Myopia": {
+    "overview": "Myopia (nearsightedness) is a refractive error in which distant objects tend to appear less clear than nearby objects.",
+    "common_signs": "People may squint or have difficulty seeing distant objects clearly. A retinal image alone is not a complete refractive assessment.",
+    "educational_note": "An eye-care professional can measure refractive error and check overall eye health. This prediction is not a prescription or diagnosis."
+  },
+  "Pterygium": {
+    "overview": "A pterygium is a usually non-cancerous growth of conjunctival tissue that can extend onto the clear front surface of the eye.",
+    "common_signs": "It may appear as raised tissue on the eye's surface and can be associated with irritation, redness, or blurred vision if it affects the cornea.",
+    "educational_note": "A clinician should evaluate new, changing, painful, or vision-affecting growths; a model result cannot identify or assess them reliably."
+  },
+  "Retinal Detachment": {
+    "overview": "Retinal detachment occurs when the retina separates from the tissue that supports it. It is a sight-threatening condition that needs prompt professional attention.",
+    "common_signs": "New flashes of light, a sudden increase in floaters, or a curtain or shadow over vision can be warning symptoms.",
+    "educational_note": "If these warning symptoms occur, seek urgent eye-care assessment rather than relying on this application. The classifier cannot rule retinal detachment in or out."
+  },
+  "Retinitis Pigmentosa": {
+    "overview": "Retinitis pigmentosa refers to a group of inherited retinal disorders that affect light-sensing cells and may progress over time.",
+    "common_signs": "Night-vision difficulty and gradual loss of peripheral vision are common patterns, though symptoms and progression vary.",
+    "educational_note": "Diagnosis and evaluation may require specialist assessment and additional tests. This image classifier is educational and cannot provide either."
+  }
+}

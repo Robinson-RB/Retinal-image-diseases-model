@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Large dataset folders - too big for GitHub (~4.84 GB)
+Original Dataset/
+Augmented Dataset/
+COCO/
+Hard Negative Dataset/

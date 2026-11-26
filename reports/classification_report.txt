@@ -1,0 +1,17 @@
+                                                 precision    recall  f1-score   support
+
+Central Serous Chorioretinopathy [Color Fundus]       0.17      0.40      0.24        15
+                           Diabetic Retinopathy       0.88      0.81      0.84       227
+                                     Disc Edema       0.77      0.53      0.62        19
+                                       Glaucoma       0.52      0.74      0.61       202
+                                        Healthy       0.67      0.49      0.56       154
+                                   Macular Scar       0.50      0.06      0.11        67
+                                         Myopia       0.57      0.61      0.59        75
+                                      Pterygium       1.00      1.00      1.00         2
+                             Retinal Detachment       0.55      0.63      0.59        19
+                           Retinitis Pigmentosa       0.44      0.76      0.56        21
+
+                                      micro avg       0.63      0.63      0.63       801
+                                      macro avg       0.61      0.60      0.57       801
+                                   weighted avg       0.65      0.63      0.62       801
+                                    samples avg       0.63      0.63      0.63       801

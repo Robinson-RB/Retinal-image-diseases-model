@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f5">
+    <title>Model Evaluation · Eye Image Learning Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page-shell evaluation-shell">
+      <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>Eye Image Learning Tool</span>
+        </a>
+        <a class="evaluation-link" href="{{ url_for('index') }}">Back to classifier</a>
+      </header>
+
+      <section class="intro evaluation-intro">
+        <p class="eyebrow">HELD-OUT TEST SET</p>
+        <h1>Model <span>evaluation</span></h1>
+        <p class="intro-copy">
+          These results describe performance on {{ metrics.test_image_count }} images
+          held out from training{% if metrics.test_retinal_image_count is defined %},
+          including {{ metrics.test_retinal_image_count }} retinal images for the
+          disease-class metrics{% endif %}. They do not measure clinical accuracy
+          or guarantee performance on new images.
+        </p>
+      </section>
+
+      <section class="metric-grid" aria-label="Overall test metrics">
+        <article class="metric-card">
+          <span>Accuracy</span>
+          <strong>{{ "%.1f"|format(metrics.accuracy * 100) }}%</strong>
+        </article>
+        <article class="metric-card">
+          <span>Weighted precision</span>
+          <strong>{{ "%.1f"|format(metrics.precision_weighted * 100) }}%</strong>
+        </article>
+        <article class="metric-card">
+          <span>Weighted recall</span>
+          <strong>{{ "%.1f"|format(metrics.recall_weighted * 100) }}%</strong>
+        </article>
+        <article class="metric-card">
+          <span>Weighted F1</span>
+          <strong>{{ "%.1f"|format(metrics.f1_weighted * 100) }}%</strong>
+        </article>
+        {% if metrics.f1_macro is defined %}
+        <article class="metric-card">
+          <span>Macro F1</span>
+          <strong>{{ "%.1f"|format(metrics.f1_macro * 100) }}%</strong>
+        </article>
+        {% endif %}
+      </section>
+
+      <section class="metric-grid" aria-label="Eye and non-eye detection metrics">
+        <article class="metric-card">
+          <span>Eye/non-eye accuracy</span>
+          <strong>{{ "%.1f"|format(metrics.eye_detection.accuracy * 100) }}%</strong>
+        </article>
+        <article class="metric-card">
+          <span>Eye/non-eye F1</span>
+          <strong>{{ "%.1f"|format(metrics.eye_detection.f1 * 100) }}%</strong>
+        </article>
+      </section>
+
+      <section class="report-panel">
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow">LEARNING CURVES</p>
+            <h2>Training and validation</h2>
+          </div>
+          <p>Large gaps can indicate overfitting; validation results estimate generalization during training.</p>
+        </div>
+        <img class="curve-chart" src="{{ url_for('training_curves') }}"
+             alt="Line charts of training and validation accuracy and loss by epoch">
+      </section>
+
+      <section class="report-panel">
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow">PER-CLASS TEST RESULTS</p>
+            <h2>Precision, recall, and F1</h2>
+          </div>
+          <p>Each retinal image has one dataset label. Support is the number of held-out retinal images in each class.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="class-metrics-table">
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1-score</th>
+                <th scope="col">Test images</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in class_metrics %}
+              <tr>
+                <th scope="row">{{ loop.index }}. {{ item.name }}</th>
+                <td><span class="metric-value">{{ "%.1f"|format(item.precision * 100) }}%</span>
+                  <span class="bar-track"><span class="metric-bar" style="width: {{ item.precision * 100 }}%"></span></span></td>
+                <td><span class="metric-value">{{ "%.1f"|format(item.recall * 100) }}%</span>
+                  <span class="bar-track"><span class="metric-bar" style="width: {{ item.recall * 100 }}%"></span></span></td>
+                <td><span class="metric-value">{{ "%.1f"|format(item.f1 * 100) }}%</span>
+                  <span class="bar-track"><span class="metric-bar" style="width: {{ item.f1 * 100 }}%"></span></span></td>
+                <td>{{ item.support }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="report-panel">
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow">PER-CLASS ERRORS</p>
+            <h2>True and false predictions</h2>
+          </div>
+          <p>Counts are one-vs-rest errors for the single predicted class.</p>
+        </div>
+        <div class="table-scroll confusion-scroll">
+          <table class="confusion-table">
+            <caption>Per-class counts on held-out retinal images</caption>
+            <thead>
+              <tr>
+                <th scope="col">Label</th>
+                <th scope="col">True positives</th>
+                <th scope="col">False positives</th>
+                <th scope="col">False negatives</th>
+                <th scope="col">True negatives</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in class_metrics %}
+              <tr>
+                <th scope="row">{{ item.name }}</th>
+                <td>{{ item.true_positive }}</td>
+                <td>{{ item.false_positive }}</td>
+                <td>{{ item.false_negative }}</td>
+                <td>{{ item.true_negative }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="disclaimer">
+        <span class="disclaimer-icon" aria-hidden="true">i</span>
+        <div>
+          <h2>Interpret with care</h2>
+          <p>
+            This experimental image classifier is not a medical device. Metrics can
+            be affected by class imbalance, data quality, and overlap between images.
+            A model prediction cannot diagnose or rule out an eye condition.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

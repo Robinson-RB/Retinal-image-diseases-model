@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f5">
+    <title>Eye Image Learning Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="Eye Image Learning Tool home">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>Eye Image Learning Tool</span>
+        </a>
+        <a class="evaluation-link" href="{{ url_for('evaluation') }}">Model evaluation</a>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">RETINAL IMAGE CLASSIFICATION</p>
+        <h1>Explore an image.<br><span>Learn about eye conditions.</span></h1>
+        <p class="intro-copy">
+          Upload an image to see whether the model considers it retinal and, if
+          so, review its supported disease labels and general educational notes.
+        </p>
+      </section>
+
+      <section class="workspace" aria-label="Image classification">
+        <div class="upload-panel">
+          <div class="panel-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Choose an image</h2>
+              <p>JPG, PNG, BMP, or WEBP · maximum 8 MB</p>
+            </div>
+          </div>
+          <form method="post" enctype="multipart/form-data">
+            <label class="file-picker" for="image">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span class="picker-title">Select a retinal image</span>
+              <span class="picker-subtitle">Choose a file from your device</span>
+              <input id="image" name="image" type="file"
+                     accept=".jpg,.jpeg,.png,.bmp,.webp,image/*" required>
+            </label>
+            <p class="selected-file" id="selected-file">No image selected</p>
+            <button class="submit-button" type="submit">
+              <span>Classify image</span><span aria-hidden="true">→</span>
+            </button>
+          </form>
+          {% if error %}
+          <p class="message error-message" role="alert">{{ error }}</p>
+          {% endif %}
+          <p class="privacy-note">
+            Images are processed in memory and not saved. The model was trained
+            to separate retinal images from everyday non-eye images.
+          </p>
+        </div>
+
+        <div class="result-panel">
+          {% if result %}
+          {% if result.kind == "not_eye" %}
+          <div class="panel-heading result-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>This does not appear to be a retinal image</h2>
+              <p>Eye-image score: {{ "%.1f"|format(result.eye_confidence) }}%</p>
+            </div>
+          </div>
+          <div class="out-of-scope-card">
+            {% if image_data %}
+            <img class="preview-image" src="{{ image_data }}" alt="Uploaded image classified as a non-eye image">
+            {% endif %}
+            <p>
+              Upload a clear retinal fundus photo to see educational predictions.
+              This check can make mistakes, especially on unfamiliar cameras or
+              image styles.
+            </p>
+          </div>
+          {% elif result.kind == "unknown_disease" %}
+          <div class="panel-heading result-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>Retinal image detected — Disease not in the 10 classes</h2>
+              <p>Eye-image score: {{ "%.1f"|format(result.eye_confidence) }}%</p>
+            </div>
+          </div>
+
+          <div class="unknown-warning" role="alert">
+            <span class="warning-icon" aria-hidden="true">⚠️</span>
+            <div>
+              <strong>Unrecognised retinal condition (outside the 10 trained classes)</strong>
+              <p>
+                This image looks like a retinal photo, but the model's confidence
+                is too low ({{ "%.1f"|format(result.closest_confidence) }}% vs
+                {{ "%.1f"|format(result.ood_threshold_pct) }}% threshold, uncertainty
+                {{ "%.1f"|format(result.entropy_pct) }}%) to reliably match any of
+                the 10 supported eye diseases.
+              </p>
+            </div>
+          </div>
+
+          <div class="out-of-scope-card">
+            {% if image_data %}
+            <img class="preview-image" src="{{ image_data }}" alt="Uploaded retinal image with unrecognised condition">
+            {% endif %}
+            <p>
+              Closest match among the 10 trained classes:
+              <strong>{{ result.closest_class }}</strong>
+              ({{ "%.1f"|format(result.closest_confidence) }}%).
+              Because this is below the recognition threshold, it may indicate a
+              condition outside the 10 classes or an image style/camera not seen
+              during training. Please consult a qualified eye-care professional.
+            </p>
+          </div>
+          {% else %}
+          <div class="panel-heading result-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>Retinal image detected</h2>
+              <p>Eye-image score: {{ "%.1f"|format(result.eye_confidence) }}%</p>
+            </div>
+          </div>
+
+          {% if result.predictions %}
+          {% set primary = result.predictions[0] %}
+          <div class="prediction-card">
+            <div class="prediction-copy">
+              <span class="result-label">TOP PREDICTION</span>
+              <h3>{{ primary.class_name }}</h3>
+              <div class="confidence-row">
+                <div class="confidence-bar-wrap">
+                  <div class="confidence-bar confidence-{{ result.confidence_tier }}"
+                       style="width: {{ '%.0f'|format(primary.confidence) }}%"></div>
+                </div>
+                <span class="confidence-label">{{ "%.1f"|format(primary.confidence) }}%
+                  <span class="confidence-tier confidence-tier-{{ result.confidence_tier }}">
+                    {{ result.confidence_tier|upper }}
+                  </span>
+                </span>
+              </div>
+            </div>
+            {% if image_data %}
+            <img class="preview-image" src="{{ image_data }}" alt="Uploaded retinal image">
+            {% endif %}
+          </div>
+
+          {% if result.predictions|length > 1 %}
+          <div class="alt-predictions">
+            <h4>Other possible matches</h4>
+            {% for prediction in result.predictions[1:] %}
+            <div class="alt-prediction-row">
+              <span class="alt-class-name">{{ prediction.class_name }}</span>
+              <div class="confidence-bar-wrap alt-bar-wrap">
+                <div class="confidence-bar confidence-low"
+                     style="width: {{ '%.0f'|format(prediction.confidence) }}%"></div>
+              </div>
+              <span class="alt-conf">{{ "%.1f"|format(prediction.confidence) }}%</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="education">
+            <h3>About this condition</h3>
+            <p>{{ primary.description.overview }}</p>
+            <h4>Possible signs</h4>
+            <p>{{ primary.description.common_signs }}</p>
+            <p class="education-note">{{ primary.description.educational_note }}</p>
+          </div>
+          {% endif %}
+          {% endif %}
+          {% else %}
+          <div class="empty-state">
+            <div class="eye-art" aria-hidden="true">
+              <span class="eye-shape"><span></span></span>
+            </div>
+            <span class="result-label">YOUR RESULT WILL APPEAR HERE</span>
+            <h2>Start with an image</h2>
+            <p>After submission, this panel will show model predictions and educational overviews.</p>
+            <a class="text-link" href="{{ url_for('evaluation') }}">Review test-set results and charts</a>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <aside class="disclaimer">
+        <span class="disclaimer-icon" aria-hidden="true">i</span>
+        <div>
+          <h2>Disclaimer:</h2>
+          <p>
+            This experimental model may be inaccurate and is not a medical device.
+            It cannot diagnose, rule out, or grade an eye condition. Do not use its
+            output to make health decisions or delay care. Consult a qualified
+            eye-care professional about symptoms or concerns; sudden vision changes
+            need urgent assessment.
+          </p>
+        </div>
+      </aside>
+
+    </main>
+    <script>
+      const imageInput = document.getElementById("image");
+      const selectedFile = document.getElementById("selected-file");
+      imageInput.addEventListener("change", () => {
+        selectedFile.textContent = imageInput.files.length
+          ? imageInput.files[0].name
+          : "No image selected";
+      });
+    </script>
+  </body>
+</html>

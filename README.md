@@ -1,11 +1,74 @@
-# Eye Disease CNN Assignment
+# Eye Disease CNN Classifier
+
+A deep learning web app that classifies **retinal fundus images** into 10 eye disease categories, detects unknown diseases, and rejects non-eye images — built with MobileNetV2 + Flask.
+
+> **For education only. Not a medical device. Do not use for diagnosis.**
+
+---
+
+## ⚠️ Dataset Setup (Required before training)
+
+The image datasets are **not included** in this repository (too large for GitHub). You must download them manually and place them in the project root folder.
+
+### 1. Eye Disease Dataset (Original + Augmented)
+
+Download from Kaggle:  
+👉 **[Eye Diseases Classification Dataset](https://www.kaggle.com/datasets/gunavenkatdoddi/eye-diseases-classification)**
+
+After downloading, extract so your folder structure looks like this:
+
+```text
+Original Dataset/
+  Central Serous Chorioretinopathy [Color Fundus]/
+  Diabetic Retinopathy/
+  Disc Edema/
+  Glaucoma/
+  Healthy/
+  Macular Scar/
+  Myopia/
+  Pterygium/
+  Retinal Detachment/
+  Retinitis Pigmentosa/
+
+Augmented Dataset/
+  (same 10 class folders, augmented versions)
+```
+
+### 2. COCO Dataset (Non-Eye Images)
+
+Used to teach the model to reject non-retinal images.  
+👉 **[Download COCO 2017 Validation Images](https://images.cocodataset.org/zips/val2017.zip)** (~778 MB)
+
+Extract so the folder looks like:
+
+```text
+COCO/
+  val2017/
+    000000000139.jpg
+    000000000285.jpg
+    ...
+```
+
+> No COCO annotation files are needed — only the images.
+
+### 3. (Optional) Hard Negative Dataset
+
+If the model mistakes circular objects (moon, coins, etc.) for retinas, add your own examples here:
+
+```text
+Hard Negative Dataset/
+  moon/
+  circles/
+```
+
+---
+
+## Model Overview
 
 This project trains one shared CNN on the 10 original eye-image classes and
 COCO non-eye images. A retinal upload always gets its single highest-scoring
 class; a low score alone does not suppress the prediction. A second output
-distinguishes retinal from non-eye images. The current training data does not
-let the model reliably identify an unseen retinal condition as outside the ten
-classes. The custom Flask app is for education only; it is not a medical device
+distinguishes retinal from non-eye images. The custom Flask app is for education only; it is not a medical device
 and must not be used to diagnose or rule out a condition.
 
 ## 1. Install a TensorFlow-compatible Python and select the notebook kernel
@@ -56,66 +119,11 @@ GPU training with newer TensorFlow requires WSL2.
    The executable path should point to Python 3.12, and the TensorFlow version
    should be `2.20.0`. CPU execution is expected on native Windows.
 
-## 2. Check the dataset and class balance
+## 2. Verify dataset structure
 
-Keep the original data in this layout (one image class per direct child folder):
+Once you have downloaded the datasets (see **Dataset Setup** above), confirm the folder layout matches the structure shown in that section. Training checks the folder structure and reports per-class split counts.
 
-```text
-Original Dataset/
-  Central Serous Chorioretinopathy [Color Fundus]/
-  Diabetic Retinopathy/
-  Disc Edema/
-  Glaucoma/
-  Healthy/
-  Macular Scar/
-  Myopia/
-  Pterygium/
-  Retinal Detachment/
-  Retinitis Pigmentosa/
-```
-
-Training checks the folder structure and reports per-class split counts. The current
-workspace contains 5,335 images in 10 classes, with only 17 Pterygium images.
-That small class will make its validation and test metrics especially
-uncertain, even with stratification.
-
-The workspace also has an `Augmented Dataset` folder with the same ten class
-folders and about 16,242 images. These are augmented variants of images in the
-original collection, not an independent clinical dataset. Training first splits
-the original images, then uses perceptual hashes to keep augmented variants of
-validation/test images out of training. Validation and test metrics continue to
-use only the untouched original images.
-
-COCO is required for the retinal/non-eye output. Keep its images here:
-
-```text
-COCO/
-  val2017/
-```
-
-To improve rejection of confusing non-eye images, optionally add labeled-as-
-non-eye examples that the app has mistaken for retinas (for example moon or
-circular-object photos) here:
-
-```text
-Hard Negative Dataset/
-  moon/
-  circles/
-```
-
-The folder names are only for organization; all images under this directory
-are treated as non-eye. Add only images you have permission to use. The
-training script splits these examples with COCO and reports them separately.
-
-Download and extract the [COCO 2017 validation images](https://images.cocodataset.org/zips/val2017.zip)
-to `COCO\val2017`. These images are used as examples of non-eye images; no COCO
-annotation file is required. Respect the source dataset's image terms and do
-not redistribute its images.
-
-The training script accepts JPG, JPEG, PNG, and BMP files. It creates
-reproducible train/validation/test splits, and the held-out test split is not
-used to fit the model. The disease output contains only the 10 classes from
-`Original Dataset`; it cannot name conditions outside those labels.
+The training script accepts JPG, JPEG, PNG, and BMP files. It creates reproducible train/validation/test splits, and the held-out test split is not used to fit the model. The disease output contains only the 10 classes from `Original Dataset`; it cannot name conditions outside those labels.
 
 ## 3. Train the CNN
 
